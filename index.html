@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер Затяжек</title>
+    
+    <!-- PWA Meta -->
+    <meta name="application-name" content="Трекер Затяжек">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Трекер Затяжек">
+    <meta name="theme-color" content="#8EC5FF">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23BFDFFF'/%3E%3Cstop offset='100%25' style='stop-color:%238EC5FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23grad)'/%3E%3Cpath d='M50 25 L50 75 M25 50 L75 50' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+    
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23BFDFFF'/%3E%3Cstop offset='100%25' style='stop-color:%238EC5FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23grad)'/%3E%3Cpath d='M90 45 L90 135 M45 90 L135 90' stroke='white' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E">
+    
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="data:application/json,%7B%22name%22%3A%22%D0%A2%D1%80%D0%B5%D0%BA%D0%B5%D1%80%20%D0%97%D0%B0%D1%82%D1%8F%D0%B6%D0%B5%D0%BA%22%2C%22short_name%22%3A%22%D0%97%D0%B0%D1%82%D1%8F%D0%B6%D0%BA%D0%B8%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F7F7F7%22%2C%22theme_color%22%3A%22%238EC5FF%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%253E%253Cdefs%253E%253ClinearGradient%20id%3D%27grad%27%20x1%3D%270%2525%27%20y1%3D%270%2525%27%20x2%3D%27100%2525%27%20y2%3D%27100%2525%27%253E%253Cstop%20offset%3D%270%2525%27%20style%3D%27stop-color%3A%2523BFDFFF%27%2F%253E%253Cstop%20offset%3D%27100%2525%27%20style%3D%27stop-color%3A%25238EC5FF%27%2F%253E%253C%2FlinearGradient%253E%253C%2Fdefs%253E%253Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27115%27%20fill%3D%27url%28%2523grad%29%27%2F%253E%253Cpath%20d%3D%27M256%20128%20L256%20384%20M128%20256%20L384%20256%27%20stroke%3D%27white%27%20stroke-width%3D%2740%27%20stroke-linecap%3D%27round%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #F7F7F7;
+            user-select: none;
+        }
+        
+        .card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .plan-card-home {
+            background: linear-gradient(135deg, rgba(191, 223, 255, 0.15) 0%, rgba(142, 197, 255, 0.15) 100%);
+            border: 1px solid rgba(142, 197, 255, 0.3);
+        }
+        
+        .glass-nav {
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.85) 0%,
+                rgba(255, 255, 255, 0.75) 50%,
+                rgba(255, 255, 255, 0.8) 100%
+            );
+            backdrop-filter: blur(40px) saturate(180%) brightness(1.02);
+            -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.02);
+            border-top: 0.5px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            box-shadow: 
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.4),
+                0 -1px 2px rgba(0, 0, 0, 0.03);
+        }
+        
+        .glass-nav::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.6) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+        }
+        
+        .nav-container {
+            position: relative;
+        }
+        
+        .nav-indicator {
+            position: absolute;
+            height: 100%;
+            background: radial-gradient(
+                ellipse at center,
+                rgba(142, 197, 255, 0.15) 0%,
+                rgba(142, 197, 255, 0.08) 50%,
+                rgba(142, 197, 255, 0) 100%
+            );
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.34, 1.25, 0.64, 1);
+            pointer-events: none;
+            filter: blur(8px);
+        }
+        
+        .nav-item {
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active {
+            color: #8EC5FF;
+        }
+        
+        /* Темная тема - улучшенная */
+        .style-dark {
+            background: #1C1C1E;
+            color: #F2F2F7;
+        }
+        
+        .style-dark .card {
+            background: #2C2C2E;
+        }
+        
+        .style-dark .glass-nav {
+            background: linear-gradient(
+                to bottom,
+                rgba(44, 44, 46, 0.85) 0%,
+                rgba(44, 44, 46, 0.75) 50%,
+                rgba(44, 44, 46, 0.8) 100%
+            );
+            backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+            -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+            border-top: 0.5px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .style-dark .nav-item {
+            color: #98989D;
+        }
+        
+        .style-dark .nav-item.active {
+            color: var(--accent-color, #8EC5FF);
+        }
+        
+        .style-dark h1,
+        .style-dark h2,
+        .style-dark h3,
+        .style-dark .text-gray-900 {
+            color: #F2F2F7 !important;
+        }
+        
+        .style-dark .text-gray-600 {
+            color: #AEAEB2 !important;
+        }
+        
+        .style-dark .text-gray-500 {
+            color: #8E8E93 !important;
+        }
+        
+        .style-dark .text-gray-400 {
+            color: #636366 !important;
+        }
+        
+        .style-dark input,
+        .style-dark select {
+            background: #3A3A3C !important;
+            color: #F2F2F7 !important;
+        }
+        
+        .style-dark .plan-card-home {
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.15) 0%, rgba(var(--accent-rgb), 0.1) 100%);
+            border: 1px solid rgba(var(--accent-rgb), 0.25);
+        }
+        
+        /* Цветовые схемы */
+        .color-blue {
+            --accent-color: #8EC5FF;
+            --accent-light: #BFDFFF;
+            --accent-rgb: 142, 197, 255;
+        }
+        
+        .color-purple {
+            --accent-color: #C4B5FD;
+            --accent-light: #DDD6FE;
+            --accent-rgb: 196, 181, 253;
+        }
+        
+        .color-orange {
+            --accent-color: #FDBA74;
+            --accent-light: #FED7AA;
+            --accent-rgb: 253, 186, 116;
+        }
+        
+        .color-green {
+            --accent-color: #86EFAC;
+            --accent-light: #BBF7D0;
+            --accent-rgb: 134, 239, 172;
+        }
+        
+        .color-pink {
+            --accent-color: #F9A8D4;
+            --accent-light: #FBCFE8;
+            --accent-rgb: 249, 168, 212;
+        }
+        
+        .color-red {
+            --accent-color: #FCA5A5;
+            --accent-light: #FECACA;
+            --accent-rgb: 252, 165, 165;
+        }
+        
+        /* Компактный режим */
+        .compact-mode .card {
+            padding: 16px !important;
+        }
+        
+        .compact-mode h1 {
+            font-size: 1.75rem !important;
+            margin-bottom: 1.5rem !important;
+        }
+        
+        .compact-mode h3 {
+            font-size: 1rem !important;
+        }
+        
+        .compact-mode #today-count {
+            font-size: 3rem !important;
+        }
+        
+        /* Переходы с CSS-переменной */
+        * {
+            transition: all var(--transition-speed, 0.3s) ease;
+        }
+        
+        /* Применение цветов */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-color) 100%);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.4);
+        }
+        
+        .plus-btn {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-color) 100%);
+            border-radius: 50%;
+            box-shadow: 0 8px 32px rgba(var(--accent-rgb), 0.4);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .plus-btn:active {
+            transform: scale(0.9);
+            box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.6);
+        }
+        
+        .plus-btn::after {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(var(--accent-rgb), 0.3) 0%, rgba(var(--accent-rgb), 0) 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .plus-btn:active::after {
+            opacity: 1;
+        }
+        
+        .chart-bar {
+            background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-color) 100%);
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        
+        .chart-scroll-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(var(--accent-rgb), 0.3) transparent;
+        }
+        
+        .chart-scroll-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .chart-scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chart-scroll-container::-webkit-scrollbar-thumb {
+            background: rgba(var(--accent-rgb), 0.3);
+            border-radius: 3px;
+        }
+        
+        .chart-scroll-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(var(--accent-rgb), 0.5);
+        }
+        
+        .chart-scroll-content {
+            min-width: 100%;
+        }
+        
+        .fullscreen-btn {
+            color: var(--accent-color);
+            padding: 6px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .fullscreen-btn:hover {
+            background: rgba(var(--accent-rgb), 0.1);
+        }
+        
+        .fullscreen-btn:active {
+            transform: scale(0.95);
+        }
+        
+        #fullscreen-modal {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .nav-item.active {
+            color: var(--accent-color);
+        }
+        
+        .nav-indicator {
+            background: radial-gradient(
+                ellipse at center,
+                rgba(var(--accent-rgb), 0.15) 0%,
+                rgba(var(--accent-rgb), 0.08) 50%,
+                rgba(var(--accent-rgb), 0) 100%
+            );
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .toggle {
+            width: 51px;
+            height: 31px;
+            background: #E5E5EA;
+            border-radius: 31px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle.active {
+            background: #34C759;
+        }
+        
+        .toggle::after {
+            content: '';
+            width: 27px;
+            height: 27px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+        
+        .toggle.active::after {
+            left: 22px;
+        }
+        
+        .danger-btn {
+            background: #FF3B30;
+            color: white;
+            border-radius: 16px;
+            padding: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .danger-btn:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+        
+        .style-btn,
+        .color-btn {
+            background: rgba(0, 0, 0, 0.02);
+            cursor: pointer;
+        }
+        
+        .style-btn.active,
+        .color-btn.active {
+            border-color: var(--accent-color) !important;
+            background: rgba(var(--accent-rgb), 0.05);
+        }
+        
+        .style-dark .style-btn,
+        .style-dark .color-btn {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .style-dark .style-btn.active,
+        .style-dark .color-btn.active {
+            background: rgba(var(--accent-rgb), 0.1);
+        }
+        
+        /* Переключатель статистики */
+        .hour-stat-toggle {
+            color: #666;
+        }
+        
+        .hour-stat-toggle.active {
+            background: white;
+            color: var(--accent-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .style-dark .hour-stat-toggle.active {
+            background: #3A3A3C;
+        }
+    </style>
+</head>
+<body class="pb-20 color-blue style-light">
+    <!-- Главная -->
+    <div id="home-screen" class="screen active">
+        <div class="px-5 pt-12 pb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">Главная</h1>
+            
+            <!-- Основная карточка счетчика -->
+            <div class="card p-8 mb-6 text-center">
+                <p class="text-gray-500 text-sm mb-3">Затяжек сегодня</p>
+                <div class="text-6xl font-bold text-gray-900 mb-4" id="today-count">0</div>
+                <p class="text-gray-400 text-sm" id="last-puff">Пока нет затяжек</p>
+            </div>
+            
+            <!-- Кнопка + -->
+            <div class="flex justify-center mb-8">
+                <button class="plus-btn flex items-center justify-center" id="add-puff-btn">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        <path d="M18 8V28M8 18H28" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Активный план на главной -->
+            <div id="plan-on-home" class="hidden mb-6">
+                <div class="card plan-card-home p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Активный план</h3>
+                        <span class="text-sm text-blue-500 font-semibold">День <span id="home-plan-day">1</span> из <span id="home-plan-total">14</span></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-600"><span id="home-plan-count" class="font-bold text-gray-900">0</span> из <span id="home-plan-limit" class="font-bold">200</span></span>
+                            <span class="text-gray-600"><span id="home-plan-percent" class="font-bold text-blue-500">0%</span></span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div id="home-plan-progress" class="h-full bg-gradient-to-r from-blue-300 to-blue-400 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 text-center" id="home-plan-status">Начни отслеживать затяжки!</p>
+                </div>
+            </div>
+            
+            <!-- Недельная статистика -->
+            <div class="card p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">На этой неделе</h3>
+                <div class="text-4xl font-bold text-gray-900 mb-2" id="week-count">0</div>
+                <p class="text-gray-400 text-sm">затяжек</p>
+            </div>
+            
+            <!-- Кнопка плана -->
+            <button class="btn-primary w-full py-4 text-white font-semibold" id="start-plan-btn">
+                Начать план бросания
+            </button>
+        </div>
+    </div>
+
+    <!-- Прогресс -->
+    <div id="progress-screen" class="screen">
+        <div class="px-5 pt-12 pb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">Прогресс</h1>
+            
+            <!-- Затяжки - последние недели -->
+            <div class="card p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold">Затяжки — последние недели</h3>
+                    <button class="fullscreen-btn" data-chart="week">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="chart-scroll-container">
+                    <div class="chart-scroll-content" id="week-chart-container">
+                        <!-- Динамически заполняется -->
+                    </div>
+                </div>
+                <p class="text-center text-sm text-gray-500 mt-4" id="week-info">Нажмите на столбец для подробностей</p>
+            </div>
+            
+            <!-- Затяжки - последние месяцы -->
+            <div class="card p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold">Затяжки — последние месяцы</h3>
+                    <button class="fullscreen-btn" data-chart="month">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="chart-scroll-container">
+                    <div class="chart-scroll-content" id="month-chart-container">
+                        <!-- Динамически заполняется -->
+                    </div>
+                </div>
+                <p class="text-center text-sm text-gray-500 mt-4" id="month-info">Нажмите на столбец для подробностей</p>
+            </div>
+            
+            <!-- Частота затяжек -->
+            <div class="card p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold">Частота затяжек</h3>
+                    <button class="fullscreen-btn" data-chart="hour">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Переключатель статистики -->
+                <div class="flex gap-2 mb-4 bg-gray-100 p-1 rounded-xl">
+                    <button class="hour-stat-toggle flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all active" data-mode="all">
+                        Общая статистика
+                    </button>
+                    <button class="hour-stat-toggle flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all" data-mode="today">
+                        Статистика сегодня
+                    </button>
+                </div>
+                
+                <div class="chart-scroll-container">
+                    <div class="chart-scroll-content" id="hour-chart-container">
+                        <!-- Динамически заполняется 24 столбца -->
+                    </div>
+                </div>
+                <p class="text-center text-sm text-gray-500 mt-4" id="hour-info">Нажмите на столбец для подробностей</p>
+            </div>
+            
+            <!-- Прогресс плана (только если активен план) - ДВЕ ДИАГРАММЫ -->
+            <div id="plan-progress-cards" class="hidden">
+                <!-- Прогресс сегодня -->
+                <div class="card p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-6 text-center">Прогресс сегодня</h3>
+                    <div class="flex justify-center mb-6">
+                        <svg width="200" height="200" viewBox="0 0 200 200" id="plan-today-chart">
+                            <circle cx="100" cy="100" r="80" fill="none" stroke="#E5E5EA" stroke-width="20"/>
+                            <circle id="plan-today-progress" cx="100" cy="100" r="80" fill="none" stroke="#34C759" stroke-width="20" 
+                                    stroke-dasharray="502.4" stroke-dashoffset="502.4" 
+                                    transform="rotate(-90 100 100)" stroke-linecap="round"/>
+                            <text x="100" y="95" text-anchor="middle" font-size="32" font-weight="bold" id="plan-today-percent">0%</text>
+                            <text x="100" y="115" text-anchor="middle" font-size="12" fill="#666" id="plan-today-label">использовано</text>
+                        </svg>
+                    </div>
+                    <p class="text-center text-sm" id="plan-today-message">Начни отслеживать затяжки!</p>
+                </div>
+                
+                <!-- Общий прогресс плана -->
+                <div class="card p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-6 text-center">Общий прогресс плана</h3>
+                    <div class="flex justify-center mb-6">
+                        <svg width="200" height="200" viewBox="0 0 200 200" id="plan-overall-chart">
+                            <circle cx="100" cy="100" r="80" fill="none" stroke="#E5E5EA" stroke-width="20"/>
+                            <circle id="plan-overall-progress" cx="100" cy="100" r="80" fill="none" stroke="#34C759" stroke-width="20" 
+                                    stroke-dasharray="502.4" stroke-dashoffset="502.4" 
+                                    transform="rotate(-90 100 100)" stroke-linecap="round"/>
+                            <text x="100" y="95" text-anchor="middle" font-size="32" font-weight="bold" id="plan-overall-percent">0%</text>
+                            <text x="100" y="115" text-anchor="middle" font-size="12" fill="#666" id="plan-overall-label">соблюдено</text>
+                        </svg>
+                    </div>
+                    <p class="text-center text-sm" id="plan-overall-message">Продолжай в том же духе!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Полноэкранный режим графика -->
+    <div id="fullscreen-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-5">
+        <div class="card w-full max-w-4xl p-6 max-h-screen overflow-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold" id="fullscreen-title">График</h2>
+                <button id="close-fullscreen" class="text-gray-500">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Переключатель для полноэкранного графика часов -->
+            <div id="fullscreen-hour-toggle" class="hidden flex gap-2 mb-4 bg-gray-100 p-1 rounded-xl">
+                <button class="hour-stat-toggle flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all active" data-mode="all">
+                    Общая статистика
+                </button>
+                <button class="hour-stat-toggle flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all" data-mode="today">
+                    Статистика сегодня
+                </button>
+            </div>
+            
+            <div class="chart-scroll-container">
+                <div class="chart-scroll-content" id="fullscreen-chart-container">
+                    <!-- Динамически заполняется -->
+                </div>
+            </div>
+            <p class="text-center text-sm text-gray-500 mt-4" id="fullscreen-info">Нажмите на столбец для подробностей</p>
+        </div>
+    </div>
+
+    <!-- План бросания -->
+    <div id="plan-screen" class="screen">
+        <div class="px-5 pt-12 pb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">План бросания</h1>
+            
+            <!-- Настройка плана -->
+            <div id="plan-setup" class="card p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-6">Настроить план</h3>
+                
+                <div class="mb-6">
+                    <label class="block text-sm text-gray-600 mb-2">Стартовый лимит (затяжек в день)</label>
+                    <input type="number" id="plan-limit" value="200" 
+                           class="w-full px-4 py-3 bg-gray-50 rounded-xl border-0 text-gray-900 font-semibold">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm text-gray-600 mb-2">Длительность плана (дней)</label>
+                    <input type="number" id="plan-duration" value="14" min="7" max="30"
+                           class="w-full px-4 py-3 bg-gray-50 rounded-xl border-0 text-gray-900 font-semibold">
+                </div>
+                
+                <button class="btn-primary w-full py-4 text-white font-semibold" id="activate-plan-btn">
+                    Активировать план
+                </button>
+            </div>
+            
+            <!-- Активный план -->
+            <div id="plan-active" class="hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold">Текущий план</h3>
+                        <button class="text-red-500 text-sm font-semibold" id="stop-plan-btn">Остановить</button>
+                    </div>
+                    
+                    <div class="text-center mb-6">
+                        <div class="text-5xl font-bold mb-2" id="plan-day">1</div>
+                        <p class="text-gray-500">день из <span id="plan-total-days">14</span></p>
+                    </div>
+                    
+                    <!-- Прогресс бар -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-600">Сегодня: <span id="plan-today-count" class="font-bold">0</span></span>
+                            <span class="text-gray-600">Лимит: <span id="plan-today-limit" class="font-bold">200</span></span>
+                        </div>
+                        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                            <div id="plan-progress-bar" class="h-full bg-gradient-to-r from-blue-300 to-blue-400 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Статус -->
+                    <div class="bg-blue-50 rounded-xl p-4 text-center">
+                        <p class="text-sm text-gray-600" id="plan-status">Отличное начало! Продолжай в том же духе 💪</p>
+                    </div>
+                </div>
+                
+                <!-- График прогресса плана -->
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold mb-6">Прогресс плана</h3>
+                    <div class="flex items-end justify-between h-32 gap-1" id="plan-progress-chart">
+                        <!-- Динамически заполняется -->
+                    </div>
+                    <p class="text-center text-xs text-gray-400 mt-3">Ежедневный лимит снижается постепенно</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Настройки -->
+    <div id="settings-screen" class="screen">
+        <div class="px-5 pt-12 pb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">Настройки</h1>
+            
+            <!-- Красота -->
+            <div class="card p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-6">Красота</h3>
+                
+                <!-- Стиль -->
+                <div class="mb-6">
+                    <p class="text-sm text-gray-600 mb-3">Стиль</p>
+                    <div class="flex gap-3">
+                        <button class="style-btn active flex-1 py-3 px-4 rounded-xl border-2 border-transparent transition-all" data-style="light">
+                            <div class="text-center">
+                                <div class="w-8 h-8 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #FFFFFF 0%, #F7F7F7 100%); box-shadow: 0 2px 6px rgba(0,0,0,0.1);"></div>
+                                <p class="text-sm font-medium">Светлый</p>
+                            </div>
+                        </button>
+                        <button class="style-btn flex-1 py-3 px-4 rounded-xl border-2 border-transparent transition-all" data-style="dark">
+                            <div class="text-center">
+                                <div class="w-8 h-8 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #2C2C2E 0%, #1C1C1E 100%);"></div>
+                                <p class="text-sm font-medium">Темный</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Гамма -->
+                <div>
+                    <p class="text-sm text-gray-600 mb-3">Гамма</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button class="color-btn active text-center py-3 px-2 rounded-xl border-2 border-transparent transition-all" data-color="blue">
+                            <div class="w-10 h-10 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #BFDFFF 0%, #8EC5FF 100%);"></div>
+                            <p class="text-xs font-medium">Голубой</p>
+                        </button>
+                        <button class="color-btn text-center py-3 px-2 rounded-xl border-2 border-transparent transition-all" data-color="purple">
+                            <div class="w-10 h-10 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #DDD6FE 0%, #C4B5FD 100%);"></div>
+                            <p class="text-xs font-medium">Фиолетовый</p>
+                        </button>
+                        <button class="color-btn text-center py-3 px-2 rounded-xl border-2 border-transparent transition-all" data-color="orange">
+                            <div class="w-10 h-10 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #FED7AA 0%, #FDBA74 100%);"></div>
+                            <p class="text-xs font-medium">Оранжевый</p>
+                        </button>
+                        <button class="color-btn text-center py-3 px-2 rounded-xl border-2 border-transparent transition-all" data-color="green">
+                            <div class="w-10 h-10 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #BBF7D0 0%, #86EFAC 100%);"></div>
+                            <p class="text-xs font-medium">Зеленый</p>
+                        </button>
+                        <button class="color-btn text-center py-3 px-2 rounded-xl border-2 border-transparent transition-all" data-color="pink">
+                            <div class="w-10 h-10 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #FBCFE8 0%, #F9A8D4 100%);"></div>
+                            <p class="text-xs font-medium">Розовый</p>
+                        </button>
+                        <button class="color-btn text-center py-3 px-2 rounded-xl border-2 border-transparent transition-all" data-color="red">
+                            <div class="w-10 h-10 mx-auto mb-1 rounded-lg" style="background: linear-gradient(135deg, #FECACA 0%, #FCA5A5 100%);"></div>
+                            <p class="text-xs font-medium">Красный</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Параметры -->
+            <div class="card p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">Параметры</h3>
+                
+                <div class="setting-item">
+                    <div>
+                        <p class="font-medium">Анимации</p>
+                        <p class="text-sm text-gray-500">Плавные переходы</p>
+                    </div>
+                    <div class="toggle active" data-setting="animations"></div>
+                </div>
+                
+                <div class="setting-item">
+                    <div>
+                        <p class="font-medium">Недельная статистика</p>
+                        <p class="text-sm text-gray-500">Показывать на главной</p>
+                    </div>
+                    <div class="toggle active" data-setting="showWeekly"></div>
+                </div>
+                
+                <div class="setting-item">
+                    <div>
+                        <p class="font-medium">Компактный режим</p>
+                        <p class="text-sm text-gray-500">Уменьшить размер карточек</p>
+                    </div>
+                    <div class="toggle" data-setting="compact"></div>
+                </div>
+            </div>
+            
+            <!-- О приложении -->
+            <div class="card p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">О приложении</h3>
+                <div class="text-sm text-gray-600 space-y-2">
+                    <p><span class="font-semibold">Версия:</span> 1.0.0</p>
+                    <p><span class="font-semibold">Затяжек отслежено:</span> <span id="total-puffs-count">0</span></p>
+                    <p class="text-xs text-gray-400 mt-4">Трекер затяжек помогает осознанно снижать использование вейпа и постепенно отказаться от привычки.</p>
+                </div>
+            </div>
+            
+            <!-- Сброс данных -->
+            <button class="danger-btn w-full text-center" id="reset-data-btn">
+                Сбросить все данные
+            </button>
+            <p class="text-xs text-center text-gray-400 mt-3">Это действие нельзя отменить</p>
+        </div>
+    </div>
+
+    <!-- Нижняя навигация -->
+    <nav class="fixed bottom-0 left-0 right-0 glass-nav px-5 py-3">
+        <div class="nav-container flex justify-around items-center relative">
+            <div class="nav-indicator" id="nav-indicator"></div>
+            <button class="nav-item active flex flex-col items-center gap-1" data-screen="home">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span class="text-xs">Главная</span>
+            </button>
+            
+            <button class="nav-item flex flex-col items-center gap-1 text-gray-400" data-screen="progress">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="20" x2="12" y2="10"/>
+                    <line x1="18" y1="20" x2="18" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="16"/>
+                </svg>
+                <span class="text-xs">Прогресс</span>
+            </button>
+            
+            <button class="nav-item flex flex-col items-center gap-1 text-gray-400" data-screen="plan">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <span class="text-xs">План</span>
+            </button>
+            
+            <button class="nav-item flex flex-col items-center gap-1 text-gray-400" data-screen="settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3"/>
+                </svg>
+                <span class="text-xs">Настройки</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // Данные
+        let puffs = [];
+        let plan = null;
+        let settings = {
+            style: 'light',
+            color: 'blue',
+            animations: true,
+            showWeekly: true,
+            compact: false
+        };
+        
+        let hourChartDefaultText = '';
+        let currentHourMode = 'all';
+        
+        // Загрузка данных
+        function loadData() {
+            try {
+                const savedPuffs = localStorage.getItem('puffs');
+                if (savedPuffs) {
+                    puffs = JSON.parse(savedPuffs);
+                    console.log('Загружено затяжек:', puffs.length);
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки затяжек:', e);
+            }
+            
+            try {
+                const savedPlan = localStorage.getItem('plan');
+                if (savedPlan) {
+                    plan = JSON.parse(savedPlan);
+                    console.log('Загружен план:', plan);
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки плана:', e);
+            }
+            
+            try {
+                const savedSettings = localStorage.getItem('settings');
+                if (savedSettings) {
+                    settings = { ...settings, ...JSON.parse(savedSettings) };
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки настроек:', e);
+            }
+        }
+        
+        // Сохранение
+        function savePuffs() {
+            localStorage.setItem('puffs', JSON.stringify(puffs));
+        }
+        
+        function savePlan() {
+            if (plan) {
+                localStorage.setItem('plan', JSON.stringify(plan));
+            } else {
+                localStorage.removeItem('plan');
+            }
+        }
+        
+        function saveSettings() {
+            localStorage.setItem('settings', JSON.stringify(settings));
+        }
+        
+        // Применение параметров
+        function applySettings() {
+            if (settings.animations) {
+                document.body.style.setProperty('--transition-speed', '0.3s');
+            } else {
+                document.body.style.setProperty('--transition-speed', '0s');
+            }
+            
+            if (settings.compact) {
+                document.body.classList.add('compact-mode');
+            } else {
+                document.body.classList.remove('compact-mode');
+            }
+            
+            const weeklyCard = document.querySelector('#home-screen .card:has(#week-count)');
+            if (weeklyCard) {
+                weeklyCard.style.display = settings.showWeekly ? 'block' : 'none';
+            }
+        }
+        
+        // Применение темы
+        function applyTheme() {
+            document.body.className = 'pb-20';
+            document.body.classList.add('color-' + settings.color);
+            document.body.classList.add('style-' + settings.style);
+            updateThemeButtons();
+        }
+        
+        function updateThemeButtons() {
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.borderColor = 'transparent';
+                if (btn.dataset.style === settings.style) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.borderColor = 'transparent';
+                if (btn.dataset.color === settings.color) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+        
+        // Утилиты дат - ИСПРАВЛЕНО для недели начинается с понедельника
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        function getDayOfWeek(date) {
+            const day = date.getDay();
+            // 0 = воскресенье, 1 = понедельник, ..., 6 = суббота
+            // Преобразуем: понедельник=0, вторник=1, ..., воскресенье=6
+            return day === 0 ? 6 : day - 1;
+        }
+        
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = getDayOfWeek(d);
+            const diff = day; // Сколько дней назад был понедельник
+            const weekStart = new Date(d);
+            weekStart.setDate(d.getDate() - diff);
+            weekStart.setHours(0, 0, 0, 0);
+            return weekStart;
+        }
+        
+        function getMonthStart(date) {
+            return new Date(date.getFullYear(), date.getMonth(), 1);
+        }
+        
+        function pluralize(n, one, few, many) {
+            if (n % 10 === 1 && n % 100 !== 11) return one;
+            if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return few;
+            return many;
+        }
+        
+        function formatTimeAgo(date) {
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000 / 60);
+            
+            if (diff < 1) return 'только что';
+            if (diff < 60) return `${diff} ${pluralize(diff, 'минуту', 'минуты', 'минут')} назад`;
+            
+            const hours = Math.floor(diff / 60);
+            if (hours < 24) {
+                return `${hours} ${pluralize(hours, 'час', 'часа', 'часов')} назад`;
+            }
+            
+            const days = Math.floor(hours / 24);
+            return `${days} ${pluralize(days, 'день', 'дня', 'дней')} назад`;
+        }
+        
+        function formatTime(hour) {
+            return `${hour}:00`;
+        }
+        
+        // Добавление затяжки
+        document.getElementById('add-puff-btn').addEventListener('click', function() {
+            const now = new Date();
+            puffs.push({
+                timestamp: now.getTime(),
+                date: now.toISOString().split('T')[0],
+                dayOfWeek: getDayOfWeek(now),
+                hour: now.getHours()
+            });
+            
+            savePuffs();
+            updateUI();
+        });
+        
+        // Обновление UI
+        function updateUI() {
+            updateHomeScreen();
+            updateProgressScreen();
+            updatePlanScreen();
+            updatePlanCircleCharts();
+        }
+        
+        function updateHomeScreen() {
+            const todayStr = getTodayStr();
+            
+            // Фильтруем затяжки строго по дате
+            const todayPuffs = puffs.filter(p => {
+                const puffDate = new Date(p.timestamp);
+                const puffDateStr = `${puffDate.getFullYear()}-${String(puffDate.getMonth() + 1).padStart(2, '0')}-${String(puffDate.getDate()).padStart(2, '0')}`;
+                return puffDateStr === todayStr;
+            });
+            
+            document.getElementById('today-count').textContent = todayPuffs.length;
+            
+            if (todayPuffs.length > 0) {
+                const last = new Date(todayPuffs[todayPuffs.length - 1].timestamp);
+                document.getElementById('last-puff').textContent = `Последняя: ${formatTimeAgo(last)}`;
+            } else {
+                document.getElementById('last-puff').textContent = 'Пока нет затяжек';
+            }
+            
+            // ИСПРАВЛЕНО: Неделя начинается с понедельника
+            const weekStart = getWeekStart(new Date());
+            const weekPuffs = puffs.filter(p => {
+                const puffDate = new Date(p.timestamp);
+                return puffDate >= weekStart;
+            });
+            document.getElementById('week-count').textContent = weekPuffs.length;
+            
+            console.log('Week start:', weekStart);
+            console.log('Week puffs:', weekPuffs.length);
+            
+            if (plan) {
+                document.getElementById('plan-on-home').classList.remove('hidden');
+                updatePlanOnHome(todayPuffs.length);
+            } else {
+                document.getElementById('plan-on-home').classList.add('hidden');
+            }
+        }
+        
+        function updatePlanOnHome(todayCount) {
+            if (!plan) return;
+            
+            const [startY, startM, startD] = plan.startDate.split('-').map(Number);
+            const [todayY, todayM, todayD] = getTodayStr().split('-').map(Number);
+            
+            const startDate = new Date(startY, startM - 1, startD);
+            const today = new Date(todayY, todayM - 1, todayD);
+            
+            const daysPassed = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+            
+            if (daysPassed >= plan.duration || daysPassed < 0) {
+                document.getElementById('home-plan-status').textContent = 'План завершен! 🎉';
+                return;
+            }
+            
+            const currentDay = daysPassed + 1;
+            const todayLimit = plan.dailyLimits[daysPassed];
+            
+            document.getElementById('home-plan-day').textContent = currentDay;
+            document.getElementById('home-plan-total').textContent = plan.duration;
+            document.getElementById('home-plan-count').textContent = todayCount;
+            document.getElementById('home-plan-limit').textContent = todayLimit;
+            
+            const progress = todayLimit > 0 ? Math.min((todayCount / todayLimit) * 100, 100) : 0;
+            document.getElementById('home-plan-percent').textContent = Math.round(progress) + '%';
+            document.getElementById('home-plan-progress').style.width = `${progress}%`;
+            
+            const progressBar = document.getElementById('home-plan-progress');
+            if (todayCount > todayLimit) {
+                progressBar.style.background = 'linear-gradient(to right, #FCA5A5, #F87171)';
+            } else {
+                progressBar.style.background = 'linear-gradient(to right, #BFDFFF, #8EC5FF)';
+            }
+            
+            let status = '';
+            if (todayCount === 0) {
+                status = 'Начни отслеживать затяжки! 📊';
+            } else if (todayCount < todayLimit * 0.5) {
+                status = 'Отличное начало! Продолжай 💪';
+            } else if (todayCount < todayLimit * 0.8) {
+                status = 'Хороший прогресс! 👍';
+            } else if (todayCount < todayLimit) {
+                status = 'Близко к лимиту 🙏';
+            } else if (todayCount === todayLimit) {
+                status = 'Лимит достигнут 💙';
+            } else {
+                status = 'Лимит превышен. Завтра новый день! 🌅';
+            }
+            document.getElementById('home-plan-status').textContent = status;
+        }
+        
+        function updateProgressScreen() {
+            updateWeekChart();
+            updateMonthChart();
+            updateHourChart(currentHourMode);
+        }
+        
+        // ОБНОВЛЕНО: График недели показывает последние 4 недели с горизонтальным скроллом
+        function updateWeekChart() {
+            const now = new Date();
+            const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            const dayFullNames = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+            
+            // Последние 4 недели = 28 дней
+            const weeks = 4;
+            const totalDays = weeks * 7;
+            const dayCount = new Array(totalDays).fill(0);
+            
+            // Текущий день недели
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Начало текущей недели (понедельник)
+            const currentWeekStart = getWeekStart(today);
+            
+            // Начало первой недели (4 недели назад)
+            const firstWeekStart = new Date(currentWeekStart);
+            firstWeekStart.setDate(currentWeekStart.getDate() - (weeks - 1) * 7);
+            
+            // Подсчет затяжек
+            puffs.forEach(p => {
+                const puffDate = new Date(p.timestamp);
+                puffDate.setHours(0, 0, 0, 0);
+                
+                if (puffDate >= firstWeekStart && puffDate <= today) {
+                    const daysDiff = Math.floor((puffDate - firstWeekStart) / (1000 * 60 * 60 * 24));
+                    if (daysDiff >= 0 && daysDiff < totalDays) {
+                        dayCount[daysDiff]++;
+                    }
+                }
+            });
+            
+            const maxCount = Math.max(...dayCount, 1);
+            const container = document.getElementById('week-chart-container');
+            container.innerHTML = '';
+            container.style.minWidth = `${totalDays * 30}px`;
+            
+            const chartDiv = document.createElement('div');
+            chartDiv.className = 'flex items-end justify-between h-40 gap-1';
+            chartDiv.style.minWidth = `${totalDays * 30}px`;
+            
+            dayCount.forEach((count, index) => {
+                const dayOfWeek = index % 7;
+                const weekNumber = Math.floor(index / 7);
+                
+                const currentDate = new Date(firstWeekStart);
+                currentDate.setDate(firstWeekStart.getDate() + index);
+                
+                const dateStr = `${currentDate.getDate()} ${['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][currentDate.getMonth()]}`;
+                
+                const height = (count / maxCount) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar flex-1';
+                bar.style.height = count > 0 ? `${height}%` : '4px';
+                bar.style.opacity = count > 0 ? '1' : '0.2';
+                bar.style.minWidth = '24px';
+                
+                bar.addEventListener('click', () => {
+                    document.getElementById('week-info').textContent = `${dayFullNames[dayOfWeek]}, ${dateStr}: ${count} ${pluralize(count, 'затяжка', 'затяжки', 'затяжек')}`;
+                });
+                
+                chartDiv.appendChild(bar);
+            });
+            
+            const labelsDiv = document.createElement('div');
+            labelsDiv.className = 'flex justify-between mt-3';
+            labelsDiv.style.minWidth = `${totalDays * 30}px`;
+            
+            for (let i = 0; i < totalDays; i++) {
+                const dayOfWeek = i % 7;
+                const span = document.createElement('span');
+                span.className = 'text-xs text-gray-400 text-center';
+                span.style.flex = '1';
+                span.style.minWidth = '24px';
+                span.textContent = dayNames[dayOfWeek];
+                labelsDiv.appendChild(span);
+            }
+            
+            container.appendChild(chartDiv);
+            container.appendChild(labelsDiv);
+        }
+        
+        // ОБНОВЛЕНО: График месяца показывает последние 3 месяца с горизонтальным скроллом
+        function updateMonthChart() {
+            const now = new Date();
+            const months = 3;
+            const weeksPerMonth = 4;
+            const totalWeeks = months * weeksPerMonth;
+            const weekCount = new Array(totalWeeks).fill(0);
+            
+            // Начало текущего месяца
+            const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            // Начало первого месяца (3 месяца назад)
+            const firstMonthStart = new Date(currentMonthStart);
+            firstMonthStart.setMonth(currentMonthStart.getMonth() - (months - 1));
+            
+            puffs.forEach(p => {
+                const puffDate = new Date(p.timestamp);
+                
+                if (puffDate >= firstMonthStart && puffDate <= now) {
+                    const monthsDiff = (puffDate.getFullYear() - firstMonthStart.getFullYear()) * 12 + 
+                                      (puffDate.getMonth() - firstMonthStart.getMonth());
+                    const day = puffDate.getDate();
+                    
+                    let weekInMonth = 0;
+                    if (day <= 7) weekInMonth = 0;
+                    else if (day <= 15) weekInMonth = 1;
+                    else if (day <= 23) weekInMonth = 2;
+                    else weekInMonth = 3;
+                    
+                    const weekIndex = monthsDiff * weeksPerMonth + weekInMonth;
+                    if (weekIndex >= 0 && weekIndex < totalWeeks) {
+                        weekCount[weekIndex]++;
+                    }
+                }
+            });
+            
+            const maxCount = Math.max(...weekCount, 1);
+            const container = document.getElementById('month-chart-container');
+            container.innerHTML = '';
+            container.style.minWidth = `${totalWeeks * 60}px`;
+            
+            const chartDiv = document.createElement('div');
+            chartDiv.className = 'flex items-end justify-between h-40 gap-2';
+            chartDiv.style.minWidth = `${totalWeeks * 60}px`;
+            
+            weekCount.forEach((count, index) => {
+                const monthIndex = Math.floor(index / weeksPerMonth);
+                const weekInMonth = index % weeksPerMonth;
+                
+                const monthDate = new Date(firstMonthStart);
+                monthDate.setMonth(firstMonthStart.getMonth() + monthIndex);
+                
+                const monthName = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'][monthDate.getMonth()];
+                const weekLabels = ['1-7', '8-15', '16-23', '24-31'];
+                
+                const height = (count / maxCount) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar flex-1';
+                bar.style.height = count > 0 ? `${height}%` : '4px';
+                bar.style.opacity = count > 0 ? '1' : '0.2';
+                bar.style.minWidth = '50px';
+                
+                bar.addEventListener('click', () => {
+                    document.getElementById('month-info').textContent = `${monthName}, ${weekLabels[weekInMonth]}: ${count} ${pluralize(count, 'затяжка', 'затяжки', 'затяжек')}`;
+                });
+                
+                chartDiv.appendChild(bar);
+            });
+            
+            const labelsDiv = document.createElement('div');
+            labelsDiv.className = 'flex justify-between mt-3';
+            labelsDiv.style.minWidth = `${totalWeeks * 60}px`;
+            
+            for (let i = 0; i < totalWeeks; i++) {
+                const monthIndex = Math.floor(i / weeksPerMonth);
+                const weekInMonth = i % weeksPerMonth;
+                
+                const monthDate = new Date(firstMonthStart);
+                monthDate.setMonth(firstMonthStart.getMonth() + monthIndex);
+                
+                const monthName = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'][monthDate.getMonth()];
+                const weekLabels = ['1-7', '8-15', '16-23', '24-31'];
+                
+                const span = document.createElement('span');
+                span.className = 'text-xs text-gray-400 text-center';
+                span.style.flex = '1';
+                span.style.minWidth = '50px';
+                span.textContent = `${monthName}\n${weekLabels[weekInMonth]}`;
+                span.style.whiteSpace = 'pre-line';
+                span.style.lineHeight = '1.2';
+                labelsDiv.appendChild(span);
+            }
+            
+            container.appendChild(chartDiv);
+            container.appendChild(labelsDiv);
+        }
+        
+        function updateHourChart(mode = 'all') {
+            const hourCount = new Array(24).fill(0);
+            const hourPuffs = new Array(24).fill(null).map(() => []);
+            
+            const todayStr = getTodayStr();
+            
+            puffs.forEach(p => {
+                // Если режим "сегодня", фильтруем только сегодняшние затяжки
+                if (mode === 'today') {
+                    const puffDate = new Date(p.timestamp);
+                    const puffDateStr = `${puffDate.getFullYear()}-${String(puffDate.getMonth() + 1).padStart(2, '0')}-${String(puffDate.getDate()).padStart(2, '0')}`;
+                    if (puffDateStr !== todayStr) return;
+                }
+                
+                hourCount[p.hour]++;
+                hourPuffs[p.hour].push(new Date(p.timestamp));
+            });
+            
+            const maxCount = Math.max(...hourCount, 1);
+            const container = document.getElementById('hour-chart-container');
+            container.innerHTML = '';
+            container.style.minWidth = '800px';
+            
+            const chartDiv = document.createElement('div');
+            chartDiv.className = 'flex items-end justify-between h-32 gap-1';
+            chartDiv.style.minWidth = '800px';
+            
+            hourCount.forEach((count, hour) => {
+                const height = (count / maxCount) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar flex-1';
+                bar.style.height = count > 0 ? `${height}%` : '2px';
+                bar.style.opacity = count > 0 ? '1' : '0.2';
+                
+                bar.addEventListener('click', () => {
+                    let info = `${formatTime(hour)}: ${count} ${pluralize(count, 'затяжка', 'затяжки', 'затяжек')}`;
+                    
+                    if (count > 0 && count <= 5 && hourPuffs[hour].length > 0) {
+                        const times = hourPuffs[hour].map(d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`).join(', ');
+                        info += ` (${times})`;
+                    }
+                    
+                    document.getElementById('hour-info').textContent = info;
+                });
+                
+                chartDiv.appendChild(bar);
+            });
+            
+            const labelsDiv = document.createElement('div');
+            labelsDiv.className = 'flex justify-between mt-3';
+            labelsDiv.style.minWidth = '800px';
+            [0, 6, 12, 18, 24].forEach(hour => {
+                const span = document.createElement('span');
+                span.className = 'text-xs text-gray-400';
+                span.textContent = `${hour}:00`;
+                labelsDiv.appendChild(span);
+            });
+            
+            container.appendChild(chartDiv);
+            container.appendChild(labelsDiv);
+            
+            const peakHour = hourCount.indexOf(Math.max(...hourCount));
+            if (hourCount[peakHour] > 0) {
+                hourChartDefaultText = `Самый активный период: ${formatTime(peakHour)}`;
+                document.getElementById('hour-info').textContent = hourChartDefaultText;
+            } else {
+                hourChartDefaultText = 'Нажмите на столбец для подробностей';
+                document.getElementById('hour-info').textContent = hourChartDefaultText;
+            }
+        }
+        
+        // Возврат к исходному тексту при клике вне графиков
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.chart-bar') && !e.target.closest('#fullscreen-modal')) {
+                document.getElementById('week-info').textContent = 'Нажмите на столбец для подробностей';
+                document.getElementById('month-info').textContent = 'Нажмите на столбец для подробностей';
+                document.getElementById('hour-info').textContent = hourChartDefaultText;
+            }
+        });
+        
+        // ДВЕ круговые диаграммы прогресса плана
+        function updatePlanCircleCharts() {
+            if (!plan) {
+                document.getElementById('plan-progress-cards').classList.add('hidden');
+                return;
+            }
+            
+            const [startY, startM, startD] = plan.startDate.split('-').map(Number);
+            const [todayY, todayM, todayD] = getTodayStr().split('-').map(Number);
+            
+            const startDate = new Date(startY, startM - 1, startD);
+            const today = new Date(todayY, todayM - 1, todayD);
+            
+            const daysPassed = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+            
+            if (daysPassed >= plan.duration || daysPassed < 0) {
+                document.getElementById('plan-progress-cards').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('plan-progress-cards').classList.remove('hidden');
+            
+            // ДИАГРАММА 1: Прогресс сегодня
+            const todayStr = getTodayStr();
+            const todayPuffs = puffs.filter(p => {
+                const puffDate = new Date(p.timestamp);
+                const puffDateStr = `${puffDate.getFullYear()}-${String(puffDate.getMonth() + 1).padStart(2, '0')}-${String(puffDate.getDate()).padStart(2, '0')}`;
+                return puffDateStr === todayStr;
+            });
+            const todayCount = todayPuffs.length;
+            const todayLimit = plan.dailyLimits[daysPassed];
+            
+            const todayPercent = todayLimit > 0 ? Math.min((todayCount / todayLimit) * 100, 100) : 0;
+            
+            const todayCircle = document.getElementById('plan-today-progress');
+            const circumference = 2 * Math.PI * 80;
+            const todayOffset = circumference - (todayPercent / 100) * circumference;
+            todayCircle.style.strokeDashoffset = todayOffset;
+            
+            let todayColor = '#34C759';
+            let todayMessage = 'Начни отслеживать затяжки! 📊';
+            
+            if (todayCount > 0) {
+                const now = new Date();
+                const hour = now.getHours();
+                const dayProgress = hour / 24;
+                const puffsProgress = todayCount / todayLimit;
+                
+                if (puffsProgress > dayProgress * 1.5 && todayCount < todayLimit) {
+                    todayColor = '#FF9500';
+                    todayMessage = 'Притормози немного! Слишком быстрый темп 🤔';
+                } else if (todayCount >= todayLimit) {
+                    todayColor = '#FF3B30';
+                    todayMessage = 'Лимит исчерпан! Попробуй продержаться до завтра 😤';
+                } else if (puffsProgress < dayProgress * 0.8) {
+                    todayColor = '#34C759';
+                    todayMessage = 'Отличный темп! Продолжай в том же духе 💪';
+                } else {
+                    todayColor = '#FFCC00';
+                    todayMessage = 'Хороший темп, держись! 👍';
+                }
+            }
+            
+            todayCircle.style.stroke = todayColor;
+            document.getElementById('plan-today-percent').textContent = Math.round(todayPercent) + '%';
+            document.getElementById('plan-today-message').textContent = todayMessage;
+            
+            // ДИАГРАММА 2: Общий прогресс плана
+            let totalAllowed = 0;
+            let totalActual = 0;
+            
+            for (let i = 0; i <= daysPassed; i++) {
+                const dayDate = new Date(startDate);
+                dayDate.setDate(dayDate.getDate() + i);
+                const dayDateStr = `${dayDate.getFullYear()}-${String(dayDate.getMonth() + 1).padStart(2, '0')}-${String(dayDate.getDate()).padStart(2, '0')}`;
+                
+                const dayPuffs = puffs.filter(p => {
+                    const puffDate = new Date(p.timestamp);
+                    const puffDateStr = `${puffDate.getFullYear()}-${String(puffDate.getMonth() + 1).padStart(2, '0')}-${String(puffDate.getDate()).padStart(2, '0')}`;
+                    return puffDateStr === dayDateStr;
+                });
+                const dayCount = dayPuffs.length;
+                const dayLimit = plan.dailyLimits[i];
+                
+                totalAllowed += dayLimit;
+                totalActual += dayCount;
+            }
+            
+            const overallPercent = totalAllowed > 0 ? Math.max(0, Math.min(100, 100 - ((totalActual - totalAllowed) / totalAllowed) * 100)) : 100;
+            
+            const overallCircle = document.getElementById('plan-overall-progress');
+            const overallOffset = circumference - (overallPercent / 100) * circumference;
+            overallCircle.style.strokeDashoffset = overallOffset;
+            
+            let overallColor = '#34C759';
+            let overallMessage = 'Продолжай в том же духе! 💪';
+            
+            if (overallPercent < 30) {
+                overallColor = '#FF3B30';
+                overallMessage = 'Давай, ты можешь лучше! Следуй плану 😤';
+            } else if (overallPercent < 60) {
+                overallColor = '#FF9500';
+                overallMessage = 'Неплохо, но можно лучше! 🙂';
+            } else if (overallPercent < 85) {
+                overallColor = '#FFCC00';
+                overallMessage = 'Хороший прогресс! Так держать! 👍';
+            }
+            
+            overallCircle.style.stroke = overallColor;
+            document.getElementById('plan-overall-percent').textContent = Math.round(overallPercent) + '%';
+            document.getElementById('plan-overall-message').textContent = overallMessage;
+        }
+        
+        // План
+        document.getElementById('start-plan-btn').addEventListener('click', () => {
+            document.querySelectorAll('.nav-item')[2].click();
+        });
+        
+        document.getElementById('activate-plan-btn').addEventListener('click', () => {
+            const limit = parseInt(document.getElementById('plan-limit').value);
+            const duration = parseInt(document.getElementById('plan-duration').value);
+            
+            if (limit <= 0 || duration < 7) {
+                alert('Введите корректные значения');
+                return;
+            }
+            
+            plan = {
+                startDate: getTodayStr(),
+                startLimit: limit,
+                duration: duration,
+                dailyLimits: []
+            };
+            
+            // ИСПРАВЛЕНО: Первый день = startLimit
+            plan.dailyLimits[0] = limit;
+            for (let i = 1; i < duration; i++) {
+                const dailyLimit = Math.max(1, Math.round(limit - (limit / duration) * i));
+                plan.dailyLimits[i] = dailyLimit;
+            }
+            
+            console.log('План активирован:', plan);
+            
+            savePlan();
+            updatePlanScreen();
+            updateUI();
+        });
+        
+        document.getElementById('stop-plan-btn').addEventListener('click', () => {
+            if (confirm('Вы уверены, что хотите остановить план?')) {
+                plan = null;
+                savePlan();
+                updatePlanScreen();
+                updateUI();
+            }
+        });
+        
+        function updatePlanScreen() {
+            if (!plan) {
+                document.getElementById('plan-setup').classList.remove('hidden');
+                document.getElementById('plan-active').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('plan-setup').classList.add('hidden');
+            document.getElementById('plan-active').classList.remove('hidden');
+            
+            const [startY, startM, startD] = plan.startDate.split('-').map(Number);
+            const [todayY, todayM, todayD] = getTodayStr().split('-').map(Number);
+            
+            const startDate = new Date(startY, startM - 1, startD);
+            const today = new Date(todayY, todayM - 1, todayD);
+            
+            const daysPassed = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+            
+            console.log('Plan screen - daysPassed:', daysPassed);
+            
+            if (daysPassed >= plan.duration) {
+                document.getElementById('plan-status').textContent = 'План завершен! 🎉';
+                return;
+            }
+            
+            const currentDay = daysPassed + 1;
+            const todayLimit = plan.dailyLimits[daysPassed];
+            
+            console.log('Current day:', currentDay, 'Limit:', todayLimit);
+            
+            document.getElementById('plan-day').textContent = currentDay;
+            document.getElementById('plan-total-days').textContent = plan.duration;
+            
+            const todayStr = getTodayStr();
+            const todayPuffs = puffs.filter(p => {
+                const puffDate = new Date(p.timestamp);
+                const puffDateStr = `${puffDate.getFullYear()}-${String(puffDate.getMonth() + 1).padStart(2, '0')}-${String(puffDate.getDate()).padStart(2, '0')}`;
+                return puffDateStr === todayStr;
+            });
+            const todayCount = todayPuffs.length;
+            
+            console.log('Today puffs:', todayCount);
+            
+            document.getElementById('plan-today-count').textContent = todayCount;
+            document.getElementById('plan-today-limit').textContent = todayLimit;
+            
+            const progress = todayLimit > 0 ? Math.min((todayCount / todayLimit) * 100, 100) : 0;
+            document.getElementById('plan-progress-bar').style.width = `${progress}%`;
+            
+            const progressBar = document.getElementById('plan-progress-bar');
+            if (todayCount > todayLimit) {
+                progressBar.style.background = 'linear-gradient(to right, #FCA5A5, #F87171)';
+            } else {
+                progressBar.style.background = 'linear-gradient(to right, #BFDFFF, #8EC5FF)';
+            }
+            
+            let status = '';
+            if (todayCount === 0) {
+                status = 'Начни отслеживать затяжки! 📊';
+            } else if (todayCount < todayLimit * 0.5) {
+                status = 'Отличное начало! Продолжай 💪';
+            } else if (todayCount < todayLimit * 0.8) {
+                status = 'Хороший прогресс! 👍';
+            } else if (todayCount < todayLimit) {
+                status = 'Близко к лимиту 🙏';
+            } else if (todayCount === todayLimit) {
+                status = 'Лимит достигнут 💙';
+            } else {
+                status = 'Лимит превышен. Завтра новый день! 🌅';
+            }
+            document.getElementById('plan-status').textContent = status;
+            
+            const chart = document.getElementById('plan-progress-chart');
+            chart.innerHTML = '';
+            
+            const maxLimit = Math.max(...plan.dailyLimits);
+            const displayDays = Math.min(14, plan.duration);
+            
+            for (let i = 0; i < displayDays; i++) {
+                const limit = plan.dailyLimits[i];
+                const height = (limit / maxLimit) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar flex-1';
+                bar.style.height = `${height}%`;
+                
+                if (i < daysPassed) {
+                    bar.style.opacity = '0.5';
+                } else if (i === daysPassed) {
+                    bar.style.opacity = '1';
+                    bar.style.boxShadow = '0 0 10px rgba(142, 197, 255, 0.5)';
+                } else {
+                    bar.style.opacity = '0.2';
+                }
+                
+                chart.appendChild(bar);
+            }
+        }
+        
+        // Полноэкранный режим графиков
+        const fullscreenModal = document.getElementById('fullscreen-modal');
+        const closeFullscreen = document.getElementById('close-fullscreen');
+        
+        document.querySelectorAll('.fullscreen-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const chartType = this.dataset.chart;
+                openFullscreen(chartType);
+            });
+        });
+        
+        closeFullscreen.addEventListener('click', () => {
+            fullscreenModal.classList.add('hidden');
+        });
+        
+        fullscreenModal.addEventListener('click', (e) => {
+            if (e.target === fullscreenModal) {
+                fullscreenModal.classList.add('hidden');
+            }
+        });
+        
+        function openFullscreen(chartType) {
+            fullscreenModal.classList.remove('hidden');
+            
+            if (chartType === 'week') {
+                document.getElementById('fullscreen-title').textContent = 'Затяжки — последние недели';
+                document.getElementById('fullscreen-hour-toggle').classList.add('hidden');
+                renderWeekChartFullscreen();
+            } else if (chartType === 'month') {
+                document.getElementById('fullscreen-title').textContent = 'Затяжки — последние месяцы';
+                document.getElementById('fullscreen-hour-toggle').classList.add('hidden');
+                renderMonthChartFullscreen();
+            } else if (chartType === 'hour') {
+                document.getElementById('fullscreen-title').textContent = 'Частота затяжек';
+                document.getElementById('fullscreen-hour-toggle').classList.remove('hidden');
+                renderHourChartFullscreen(currentHourMode);
+            }
+        }
+        
+        function renderWeekChartFullscreen() {
+            updateWeekChart(); // Используем ту же логику
+            const container = document.getElementById('fullscreen-chart-container');
+            container.innerHTML = document.getElementById('week-chart-container').innerHTML;
+        }
+        
+        function renderMonthChartFullscreen() {
+            updateMonthChart();
+            const container = document.getElementById('fullscreen-chart-container');
+            container.innerHTML = document.getElementById('month-chart-container').innerHTML;
+        }
+        
+        function renderHourChartFullscreen(mode = 'all') {
+            const hourCount = new Array(24).fill(0);
+            const hourPuffs = new Array(24).fill(null).map(() => []);
+            
+            const todayStr = getTodayStr();
+            
+            puffs.forEach(p => {
+                if (mode === 'today') {
+                    const puffDate = new Date(p.timestamp);
+                    const puffDateStr = `${puffDate.getFullYear()}-${String(puffDate.getMonth() + 1).padStart(2, '0')}-${String(puffDate.getDate()).padStart(2, '0')}`;
+                    if (puffDateStr !== todayStr) return;
+                }
+                
+                hourCount[p.hour]++;
+                hourPuffs[p.hour].push(new Date(p.timestamp));
+            });
+            
+            const maxCount = Math.max(...hourCount, 1);
+            const container = document.getElementById('fullscreen-chart-container');
+            container.innerHTML = '';
+            container.style.minWidth = '800px';
+            
+            const chartDiv = document.createElement('div');
+            chartDiv.className = 'flex items-end justify-between h-96 gap-1';
+            chartDiv.style.minWidth = '800px';
+            
+            hourCount.forEach((count, hour) => {
+                const height = (count / maxCount) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar flex-1';
+                bar.style.height = count > 0 ? `${height}%` : '4px';
+                bar.style.opacity = count > 0 ? '1' : '0.2';
+                
+                bar.addEventListener('click', () => {
+                    let info = `${formatTime(hour)}: ${count} ${pluralize(count, 'затяжка', 'затяжки', 'затяжек')}`;
+                    
+                    if (count > 0 && count <= 5 && hourPuffs[hour].length > 0) {
+                        const times = hourPuffs[hour].map(d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`).join(', ');
+                        info += ` (${times})`;
+                    }
+                    
+                    document.getElementById('fullscreen-info').textContent = info;
+                });
+                
+                chartDiv.appendChild(bar);
+            });
+            
+            const labelsDiv = document.createElement('div');
+            labelsDiv.className = 'flex justify-between mt-3';
+            labelsDiv.style.minWidth = '800px';
+            for (let i = 0; i <= 24; i += 2) {
+                const span = document.createElement('span');
+                span.className = 'text-xs text-gray-400';
+                span.textContent = `${i}:00`;
+                span.style.flex = '1';
+                span.style.textAlign = i === 0 ? 'left' : (i === 24 ? 'right' : 'center');
+                labelsDiv.appendChild(span);
+            }
+            
+            container.appendChild(chartDiv);
+            container.appendChild(labelsDiv);
+            
+            const peakHour = hourCount.indexOf(Math.max(...hourCount));
+            if (hourCount[peakHour] > 0) {
+                document.getElementById('fullscreen-info').textContent = `Самый активный период: ${formatTime(peakHour)}`;
+            } else {
+                document.getElementById('fullscreen-info').textContent = 'Нажмите на столбец для подробностей';
+            }
+        }
+        
+        // Переключатель статистики по часам
+        document.querySelectorAll('.hour-stat-toggle').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const parentContainer = this.parentElement;
+                parentContainer.querySelectorAll('.hour-stat-toggle').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const mode = this.dataset.mode;
+                currentHourMode = mode;
+                
+                // Если в полноэкранном режиме
+                if (parentContainer.id === 'fullscreen-hour-toggle') {
+                    renderHourChartFullscreen(mode);
+                } else {
+                    updateHourChart(mode);
+                }
+            });
+        });
+        
+        // Навигация
+        const navItems = document.querySelectorAll('.nav-item');
+        const navIndicator = document.getElementById('nav-indicator');
+        
+        function updateNavIndicator(activeItem) {
+            const itemRect = activeItem.getBoundingClientRect();
+            const containerRect = activeItem.parentElement.getBoundingClientRect();
+            const left = itemRect.left - containerRect.left - 15;
+            const width = itemRect.width + 30;
+            
+            navIndicator.style.left = `${left}px`;
+            navIndicator.style.width = `${width}px`;
+        }
+        
+        setTimeout(() => {
+            const activeItem = document.querySelector('.nav-item.active');
+            if (activeItem) updateNavIndicator(activeItem);
+        }, 100);
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const screen = this.dataset.screen;
+                
+                navItems.forEach(i => {
+                    i.classList.remove('active');
+                    i.classList.add('text-gray-400');
+                });
+                this.classList.add('active');
+                this.classList.remove('text-gray-400');
+                
+                updateNavIndicator(this);
+                
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(`${screen}-screen`).classList.add('active');
+                
+                if (screen === 'settings') updateSettingsScreen();
+                updateUI();
+            });
+        });
+        
+        // Настройки - стиль
+        document.querySelectorAll('.style-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                settings.style = this.dataset.style;
+                applyTheme();
+                saveSettings();
+            });
+        });
+        
+        // Настройки - цвет
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                settings.color = this.dataset.color;
+                applyTheme();
+                saveSettings();
+            });
+        });
+        
+        // Переключатели
+        document.querySelectorAll('.toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const setting = this.dataset.setting;
+                settings[setting] = this.classList.contains('active');
+                saveSettings();
+                applySettings();
+            });
+        });
+        
+        function updateSettingsScreen() {
+            document.getElementById('total-puffs-count').textContent = puffs.length;
+            
+            document.querySelectorAll('.toggle').forEach(toggle => {
+                const setting = toggle.dataset.setting;
+                if (settings[setting]) {
+                    toggle.classList.add('active');
+                } else {
+                    toggle.classList.remove('active');
+                }
+            });
+            
+            updateThemeButtons();
+        }
+        
+        // Сброс данных
+        document.getElementById('reset-data-btn').addEventListener('click', () => {
+            if (confirm('Вы уверены? Все данные будут удалены без возможности восстановления.')) {
+                if (confirm('Это действие нельзя отменить! Продолжить?')) {
+                    puffs = [];
+                    plan = null;
+                    localStorage.removeItem('puffs');
+                    localStorage.removeItem('plan');
+                    updateUI();
+                    alert('Все данные успешно удалены');
+                    document.querySelectorAll('.nav-item')[0].click();
+                }
+            }
+        });
+        
+        // Инициализация
+        loadData();
+        applyTheme();
+        applySettings();
+        updateUI();
+        
+        setInterval(() => {
+            if (document.getElementById('home-screen').classList.contains('active')) {
+                updateHomeScreen();
+            }
+        }, 60000);
+    </script>
+</body>
+</html>
